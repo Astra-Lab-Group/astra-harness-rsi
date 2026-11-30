@@ -1,0 +1,29 @@
+site_name: Astra Harness RSI
+site_description: Recursive self-improvement as a harness capability — contract, implementations, decisions
+repo_url: https://github.com/Astra-Lab-Group/astra-harness-rsi
+docs_dir: docs
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.expand
+    - content.code.copy
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight
+nav:
+  - Overview: index.md
+  - Design:
+      - design/design.md: design/design.md
+      - design/decisions.md: design/decisions.md
+  - Contract:
+      - spec/README.md
+      - spec/observation.md
+      - spec/request.md
+      - spec/ledger.md
+      - spec/policy.md
+      - spec/verification.md
