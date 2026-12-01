@@ -1,12 +1,13 @@
-"""rsi — recursive self-improvement for the constellation's primary agent.
+"""rsi — recursive self-improvement for a Hermes Agent.
 
-The harness side observes and (in a development copy) improves. This plugin is
-the primary's decision surface: it receives reports, shows what is actionable,
-records the verdict, and hands the work back. It edits nothing itself, which
-keeps the judge out of the improver's hands.
+Every operation lives here: observe this agent's tool calls, evaluate patterns,
+send a request upward, receive and decide one, hand work to a harness instance,
+record the verdict. Deployment configuration decides which ones this agent
+exercises; nothing is compiled out by role.
 
-Inbound reports arrive over A2A and are filed at ingress rather than turned into
-turns: a report is an artefact to review, not a conversation to answer.
+Two boundaries hold the capability honest. It never edits a skill — improvement
+happens on the harness side where it can be verified. And a broken hook never
+affects the call it observed: observation is fail-open throughout.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 def register(ctx) -> None:
-    """Wire the tools, the ingress intake and the advisory note."""
+    """Wire the tools and every hook the capability needs."""
     try:
         from . import hooks, intake, tools
 
@@ -31,8 +32,10 @@ def register(ctx) -> None:
             schema=tools.DECIDE_SCHEMA, handler=tools.handle_decide,
             description=tools.DECIDE_SCHEMA["description"],
         )
+        ctx.register_hook("post_tool_call", hooks.on_post_tool_call)
+        ctx.register_hook("on_session_end", hooks.on_session_end)
         ctx.register_hook("pre_gateway_dispatch", intake.on_pre_gateway_dispatch)
         ctx.register_hook("on_session_start", hooks.on_session_start)
-        logger.info("rsi: registered rsi_review + rsi_decide, A2A intake and the session-start note")
+        logger.info("rsi: registered 2 tools and 4 hooks (observe, intake, note)")
     except Exception as exc:  # a broken plugin must not take the process down
         logger.error("rsi: registration failed: %s", exc)

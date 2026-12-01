@@ -98,9 +98,9 @@ class TriageTests(unittest.TestCase):
         self.assertFalse(reports[0]["actionable"])
 
     def test_decision_is_recorded_with_a_reason(self) -> None:
-        result = decide("r1", "accepted", "genuine harness defect", self.config)
-        self.assertEqual(result["verdict"], "accepted")
-        self.assertIn("does not edit skills", result["next"])
+        result = decide("r1", "deferred", "needs more evidence", self.config)
+        self.assertEqual(result["verdict"], "deferred")
+        self.assertIn("re-raised", result["next"])
         self.assertTrue(store.decisions_path(self.dir).is_file())
 
     def test_unknown_verdict_is_refused(self) -> None:

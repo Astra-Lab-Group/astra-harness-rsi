@@ -70,3 +70,36 @@
 
 - 观察**不包含**完整提示词、工具输出、用户内容——避免把敏感内容写进高频文件。
 - 需要深挖时，用 `sessionRef` 回查会话，而不是把内容抄进观察。
+
+## 6. 平台映射：Hermes 侧如何观察
+
+观察源不是 harness 会话，而是**平台钩子**。Hermes 侧可用两条：
+
+| 钩子 | 载荷 | 映射到签名 |
+|:--|:--|:--|
+| `post_tool_call` | `tool_call_id`、`status`、工具名 | `stage=tool-call`，`category` 由 `status` 推得，`subject=tool:<name>` |
+| `on_session_end` | `completed`、`interrupted`、`reason` | `completed=false` 时 `stage=other`，`category` 由 `reason` 推得 |
+
+### 状态到类别的映射
+
+| 来源状态 | `category` |
+|:--|:--|
+| `cancelled` / `interrupted` | `timeout` |
+| `permission` / `denied` / `forbidden` | `permission` |
+| `not_found` / `enoent` / `missing` | `not-found` |
+| `error` / `failed`，且消息含 `assert` | `assertion` |
+| `error` / `failed`，且消息含 `protocol` / `invalid` | `protocol` |
+| 其余 `error` / `failed` | `other` |
+
+### 与 harness 侧的区别
+
+Hermes 侧**观察的是它自己的工具调用**，不是 AH 实例的会话。因此：
+
+- 两者产生**同一格式**的观察记录，可以进同一台账
+- 但 `subject` 的命名空间不同：harness 侧用 `skill:`/`tool:`，Hermes 侧用 `tool:`（平台工具名）
+- 合并统计时按 `subject` 分组，天然不会混淆
+
+### 边界
+
+Hermes 侧**不观察**：LLM 推理质量、提示词有效性、会话内容。这些不属于工具级失败，
+混入会稀释签名（使 `category` 失去判别力）。

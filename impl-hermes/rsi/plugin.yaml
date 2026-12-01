@@ -1,26 +1,32 @@
 name: rsi
-version: 0.2.0
+version: 0.3.0
 description: >-
-  Recursive self-improvement for the constellation's primary agent. Files
-  rsi-request reports arriving over A2A, evaluates which patterns are
-  actionable, records the decision, and surfaces what is waiting. Observation
-  and improvement stay on the harness side; this plugin is the decision surface.
+  Recursive self-improvement for a Hermes Agent. Observes this agent's own
+  tool calls, evaluates recurring failures, sends reports upward, files and
+  decides inbound reports, and hands accepted work to a harness instance.
+  It never edits a skill: improvement happens where it can be verified.
 author: alrcatraz
 provides_tools:
   - rsi_review
   - rsi_decide
 provides_hooks:
+  - post_tool_call
+  - on_session_end
   - pre_gateway_dispatch
   - on_session_start
 config_schema:
   - key: rsi.enabled
     type: bool
     default: true
-    description: Accept RSI requests and surface them for review.
+    description: Observe failures and accept reports for review.
   - key: rsi.workdir
     type: str
     default: ""
-    description: Directory holding the primary's rsi/ inbox and ledger. Empty uses the Hermes home.
+    description: Directory holding this agent's rsi/ observations, inbox and ledger.
+  - key: rsi.agent
+    type: str
+    default: ""
+    description: Instance name recorded on observations and requests. Empty uses the profile name.
   - key: rsi.min_count
     type: int
     default: 5
@@ -33,13 +39,15 @@ config_schema:
     type: int
     default: 48
     description: Suppression window after a filing for the same signature.
-  - key: rsi.require_human_review
-    type: bool
-    default: true
-    description: Require an explicit decision before an improvement is dispatched.
   - key: rsi.improve_agent
     type: str
     default: ""
-    description: >-
-      A2A peer (or URL) that produces and verifies accepted improvements.
-      Empty discovers the first peer declaring the rsi-improve capability.
+    description: A2A peer (or URL) that produces and verifies accepted improvements.
+  - key: rsi.uplink_peer
+    type: str
+    default: ""
+    description: A2A peer that receives this agent's own reports. Empty stays local.
+  - key: rsi.disabled
+    type: bool
+    default: false
+    description: Freeze every operation without unloading the plugin.
