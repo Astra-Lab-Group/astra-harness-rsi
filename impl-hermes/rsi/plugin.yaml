@@ -1,0 +1,38 @@
+name: rsi
+version: 0.1.0
+description: >-
+  Recursive self-improvement for the constellation's primary agent. Receives
+  rsi-request reports over A2A, evaluates which patterns deserve an
+  improvement, tracks the decision, and reports the ledger. Observation and
+  improvement stay on the harness side; this plugin is the decision surface.
+author: alrcatraz
+provides_tools:
+  - rsi_review
+  - rsi_decide
+provides_hooks:
+  - on_session_start
+config_schema:
+  - key: rsi.enabled
+    type: bool
+    default: true
+    description: Accept RSI requests and surface them for review.
+  - key: rsi.workdir
+    type: str
+    default: ""
+    description: Directory holding the primary's rsi/ ledger. Empty uses the Hermes home.
+  - key: rsi.min_count
+    type: int
+    default: 5
+    description: Minimum occurrences inside a window before a pattern is actionable.
+  - key: rsi.min_growth
+    type: float
+    default: 3.0
+    description: Required growth over the preceding window; chronic noise is refused.
+  - key: rsi.cooldown_hours
+    type: int
+    default: 48
+    description: Suppression window after a filing for the same signature.
+  - key: rsi.require_human_review
+    type: bool
+    default: true
+    description: Require an explicit decision before an improvement is dispatched.
