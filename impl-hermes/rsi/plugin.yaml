@@ -37,3 +37,9 @@ config_schema:
     type: bool
     default: true
     description: Require an explicit decision before an improvement is dispatched.
+  - key: rsi.improve_agent
+    type: str
+    default: ""
+    description: >-
+      A2A peer (or URL) that produces and verifies accepted improvements.
+      Empty discovers the first peer declaring the rsi-improve capability.

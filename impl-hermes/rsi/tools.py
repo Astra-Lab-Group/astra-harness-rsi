@@ -1,9 +1,8 @@
 """The two tools the primary uses to run RSI.
 
 ``rsi_review`` surfaces what arrived and what it means; ``rsi_decide`` records
-the answer. Neither one edits a skill — improvement happens on the harness side,
-in a development copy, with verification. That separation is the point: the
-primary decides, the harness executes.
+the answer and — when accepted — hands the work to a harness instance. Neither
+one edits a skill: improvement happens where it can be verified.
 """
 
 from __future__ import annotations
@@ -12,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import store
+from .dispatch import dispatch
 from .model import Decision, Policy
 from .protocol import parse_request, render_decision
 
@@ -19,26 +19,19 @@ REVIEW_SCHEMA = {
     "name": "rsi_review",
     "description": (
         "List the self-improvement reports that arrived from harness instances. "
-        "Each report is a recurring failure pattern with counts and an optional "
-        "hypothesis. Returns an empty list when nothing is pending."
+        "Each report is a recurring failure pattern with counts, growth against "
+        "the preceding period, and whether it crosses the policy thresholds. "
+        "Returns an empty list when nothing is pending."
     ),
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "include_drained": {
-                "type": "boolean",
-                "description": "Accepted for symmetry; the inbox is drained by a decision, not by reading.",
-            },
-        },
-    },
+    "parameters": {"type": "object", "properties": {}},
 }
 
 DECIDE_SCHEMA = {
     "name": "rsi_decide",
     "description": (
-        "Record the decision for one self-improvement report: accept it (the "
-        "harness side will produce and verify the change), defer it (needs more "
-        "evidence), or reject it (not a harness defect). Requires a reason."
+        "Record the decision for one self-improvement report. Accepting hands "
+        "the pattern to a harness instance that produces and verifies the change; "
+        "this tool never edits skills itself. Requires a reason."
     ),
     "parameters": {
         "type": "object",
@@ -73,10 +66,19 @@ def _policy(config: dict | None) -> Policy:
     )
 
 
+def _find_pending(request_id: str, config: dict | None) -> tuple[str, object] | None:
+    """Locate a queued request payload and its parsed form."""
+    for entry in store.read_pending(_workdir(config)):
+        payload = entry.get("payload", "")
+        request = parse_request(payload)
+        if request is not None and request.id == request_id:
+            return payload, request
+    return None
+
+
 def review(config: dict | None = None) -> list[dict]:
     """Return the pending reports, annotated with whether each is actionable."""
     policy = _policy(config)
-    now = datetime.now(timezone.utc)
     reports: list[dict] = []
     for entry in store.read_pending(_workdir(config)):
         request = parse_request(entry.get("payload", ""))
@@ -110,28 +112,48 @@ def review(config: dict | None = None) -> list[dict]:
 
 
 def decide(request_id: str, verdict: str, reason: str, config: dict | None = None) -> dict:
-    """Record one decision and return the payload for the return leg."""
+    """Record one decision; on acceptance, hand the work to a harness instance."""
     if verdict not in ("accepted", "deferred", "rejected"):
         raise ValueError(f"rsi_decide: unknown verdict {verdict!r}")
     workdir = _workdir(config)
     decision = Decision(request_id=request_id, verdict=verdict, reason=reason)
-    path = store.record_decision(decision, workdir)
-    return {
+    store.record_decision(decision, workdir)
+    result = {
         "verdict": verdict,
-        "recorded_at": str(path),
         "reply": render_decision(request_id, verdict, reason, decision.decided_at.isoformat()),
-        "next": (
-            "Dispatch the improvement to a harness instance that can produce and "
-            "verify it; this plugin does not edit skills."
-            if verdict == "accepted" else
-            "Deferred — the pattern stays recorded and may be re-raised when it recurs."
-            if verdict == "deferred" else
-            "Rejected — record stands so the same pattern is not re-filed blindly."
-        ),
     }
+    if verdict != "accepted":
+        result["next"] = (
+            "Deferred — the report stays recorded and may be re-raised when the pattern recurs."
+            if verdict == "deferred" else
+            "Rejected — the record stands so the same pattern is not re-filed blindly."
+        )
+        return result
+
+    located = _find_pending(request_id, config)
+    if located is None:
+        result["next"] = "Accepted, but the report is no longer queued; nothing was dispatched."
+        return result
+    _, request = located
+    pattern = {
+        "stage": request.pattern.signature.stage,
+        "category": request.pattern.signature.category,
+        "subject": request.pattern.signature.subject,
+        "count": request.pattern.count,
+    }
+    result["dispatch"] = dispatch(
+        request_id=request_id, agent=request.agent, pattern=pattern,
+        hypothesis=request.hypothesis, suggestion=request.suggestion,
+        evidence=list(request.evidence), config=config,
+    )
+    result["next"] = (
+        "Accepted — the harness side now produces and verifies the change; "
+        "the improvement lands in the ledger when it is adopted."
+    )
+    return result
 
 
-def handle_review(**arguments) -> dict:
+def handle_review(**_arguments) -> dict:
     """Tool handler for ``rsi_review``."""
     return {"reports": review()}
 
