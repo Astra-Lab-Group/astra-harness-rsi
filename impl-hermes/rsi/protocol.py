@@ -21,11 +21,18 @@ def _text(root: ElementTree.Element, path: str, default: str = "") -> str:
 
 
 def _int(root: ElementTree.Element, path: str, default: int = 0) -> int:
-    raw = _text(root, path)
+    """Read an integer from an attribute or a child element."""
+    raw = root.get(path) if root.get(path) is not None else _text(root, path)
     try:
         return int(raw)
-    except ValueError:
+    except (TypeError, ValueError):
         return default
+
+
+def _attr(root: ElementTree.Element, name: str) -> str:
+    """Read a string attribute, falling back to a child element of the same name."""
+    value = root.get(name)
+    return value if value is not None else _text(root, name)
 
 
 def parse_request(payload: str) -> RsiRequest | None:
@@ -49,8 +56,8 @@ def parse_request(payload: str) -> RsiRequest | None:
     if not (stage and category and subject):
         return None
     try:
-        first_at = datetime.fromisoformat(_text(pattern, "firstAt").replace("Z", "+00:00"))
-        last_at = datetime.fromisoformat(_text(pattern, "lastAt").replace("Z", "+00:00"))
+        first_at = datetime.fromisoformat(_attr(pattern, "firstAt").replace("Z", "+00:00"))
+        last_at = datetime.fromisoformat(_attr(pattern, "lastAt").replace("Z", "+00:00"))
         at = datetime.fromisoformat(root.get("at", "").replace("Z", "+00:00"))
     except ValueError:
         return None
