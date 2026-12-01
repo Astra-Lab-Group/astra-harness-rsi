@@ -2,33 +2,23 @@
 
 Observation is fail-open in the strongest sense — a hook that raises must not
 affect the tool call it observed. Every entry point therefore swallows and logs.
+A frozen capability observes nothing: refusing at the hook is how "stop now"
+takes effect without a restart.
 """
 
 from __future__ import annotations
 
 import logging
-import os
+
+from . import config
 
 logger = logging.getLogger(__name__)
 
 
-def _workdir():
-    """Where this agent keeps its RSI state."""
-    from . import store
-
-    configured = os.environ.get("HERMES_RSI_WORKDIR", "").strip()
-    return store.Path(configured).expanduser() if configured else store.default_workdir()
-
-
-def _agent_name() -> str:
-    """Instance name; the configured value wins, else the Hermes profile name."""
-    return (os.environ.get("HERMES_RSI_AGENT", "").strip()
-            or os.environ.get("HERMES_PROFILE", "").strip()
-            or "hermes")
-
-
 def on_post_tool_call(tool_name: str = "", status: str = "", **kwargs):
     """Observe one tool outcome when it failed."""
+    if config.frozen():
+        return None
     try:
         from . import observe
 
@@ -36,7 +26,7 @@ def on_post_tool_call(tool_name: str = "", status: str = "", **kwargs):
             tool_name or "unknown", status or "",
             message=str(kwargs.get("error") or kwargs.get("message") or ""),
             session_ref=kwargs.get("session_id") or kwargs.get("task_id"),
-            workdir=_workdir(), agent=_agent_name(),
+            workdir=config.workdir(), agent=config.agent(),
         )
     except Exception as exc:  # observation must never affect the call it observed
         logger.debug("rsi: observation skipped: %s", exc)
@@ -46,13 +36,15 @@ def on_post_tool_call(tool_name: str = "", status: str = "", **kwargs):
 def on_session_end(completed: bool = True, interrupted: bool = False,
                    reason: str = "", **kwargs):
     """Observe an unfinished session."""
+    if config.frozen():
+        return None
     try:
         from . import observe
 
         observe.observe_session_end(
             completed=completed, interrupted=interrupted, reason=reason,
-            session_ref=kwargs.get("session_id"), workdir=_workdir(),
-            agent=_agent_name(),
+            session_ref=kwargs.get("session_id"), workdir=config.workdir(),
+            agent=config.agent(),
         )
     except Exception as exc:
         logger.debug("rsi: session observation skipped: %s", exc)
@@ -61,6 +53,8 @@ def on_session_end(completed: bool = True, interrupted: bool = False,
 
 def on_session_start(**_) -> str | None:
     """Return a short note when reports are pending, else nothing."""
+    if config.frozen():
+        return None
     try:
         from . import store
         from .protocol import parse_request

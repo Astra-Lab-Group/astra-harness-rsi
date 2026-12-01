@@ -78,6 +78,10 @@ def _find_pending(request_id: str, config: dict | None) -> tuple[str, object] | 
 
 def review(config: dict | None = None) -> list[dict]:
     """Return the pending reports, annotated with whether each is actionable."""
+    from . import config as settings
+
+    if settings.frozen():
+        return []
     policy = _policy(config)
     reports: list[dict] = []
     for entry in store.read_pending(_workdir(config)):
@@ -113,6 +117,10 @@ def review(config: dict | None = None) -> list[dict]:
 
 def decide(request_id: str, verdict: str, reason: str, config: dict | None = None) -> dict:
     """Record one decision; on acceptance, hand the work to a harness instance."""
+    from . import config as settings
+
+    if settings.frozen():
+        raise RuntimeError(settings.reason())
     if verdict not in ("accepted", "deferred", "rejected"):
         raise ValueError(f"rsi_decide: unknown verdict {verdict!r}")
     workdir = _workdir(config)

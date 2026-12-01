@@ -1,9 +1,9 @@
-"""Persistent decision store for the primary's RSI inbox.
+"""Persistent state for the primary's RSI inbox and decision log.
 
 Requests arrive over A2A and must survive a restart: a report that vanished
 because the primary was mid-upgrade is exactly when it mattered most. Decisions
-are appended as S-expression lines so the file stays reviewable and the ledger
-of what the primary decided is never rewritten.
+are appended as S-expression lines so the file stays reviewable and the record of
+what the primary decided is never rewritten.
 """
 
 from __future__ import annotations
@@ -14,17 +14,13 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import config
 from .model import Decision
 
 
 def default_workdir() -> Path:
-    """Where the primary keeps its RSI state."""
-    configured = os.environ.get("HERMES_RSI_WORKDIR", "").strip()
-    if configured:
-        return Path(configured).expanduser()
-    home = os.environ.get("HERMES_HOME", "").strip()
-    root = Path(home).expanduser() if home else Path.home() / ".hermes"
-    return root
+    """Where this agent keeps its RSI state."""
+    return config.workdir()
 
 
 def decisions_path(workdir: Path | None = None) -> Path:
@@ -35,6 +31,11 @@ def decisions_path(workdir: Path | None = None) -> Path:
 def pending_path(workdir: Path | None = None) -> Path:
     """Path to the pending-request inbox."""
     return (workdir or default_workdir()) / "rsi" / "pending.scm"
+
+
+def observations_path(workdir: Path | None = None) -> Path:
+    """Directory holding this agent's observation segments."""
+    return (workdir or default_workdir()) / "rsi" / "observations"
 
 
 def _quote(value: str) -> str:
@@ -64,7 +65,6 @@ def remember_pending(agent: str, payload: str, workdir: Path | None = None) -> P
     path = pending_path(workdir)
     encoded = json.dumps({"agent": agent, "received_at": datetime.now(timezone.utc).isoformat(),
                           "payload": payload}, ensure_ascii=False)
-    path.parent.mkdir(parents=True, exist_ok=True)
     line = f"(pending (payload {_quote(encoded)}))"
     _append(path, line)
     return path
