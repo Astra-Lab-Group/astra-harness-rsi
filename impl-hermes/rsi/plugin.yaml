@@ -1,15 +1,16 @@
 name: rsi
-version: 0.1.0
+version: 0.2.0
 description: >-
-  Recursive self-improvement for the constellation's primary agent. Receives
-  rsi-request reports over A2A, evaluates which patterns deserve an
-  improvement, tracks the decision, and reports the ledger. Observation and
-  improvement stay on the harness side; this plugin is the decision surface.
+  Recursive self-improvement for the constellation's primary agent. Files
+  rsi-request reports arriving over A2A, evaluates which patterns are
+  actionable, records the decision, and surfaces what is waiting. Observation
+  and improvement stay on the harness side; this plugin is the decision surface.
 author: alrcatraz
 provides_tools:
   - rsi_review
   - rsi_decide
 provides_hooks:
+  - pre_gateway_dispatch
   - on_session_start
 config_schema:
   - key: rsi.enabled
@@ -19,7 +20,7 @@ config_schema:
   - key: rsi.workdir
     type: str
     default: ""
-    description: Directory holding the primary's rsi/ ledger. Empty uses the Hermes home.
+    description: Directory holding the primary's rsi/ inbox and ledger. Empty uses the Hermes home.
   - key: rsi.min_count
     type: int
     default: 5

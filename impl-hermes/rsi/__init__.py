@@ -5,8 +5,8 @@ the primary's decision surface: it receives reports, shows what is actionable,
 records the verdict, and hands the work back. It edits nothing itself, which
 keeps the judge out of the improver's hands.
 
-Observation never blocks a session: the session-start hook only mentions how
-many reports are waiting.
+Inbound reports arrive over A2A and are filed at ingress rather than turned into
+turns: a report is an artefact to review, not a conversation to answer.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ logger = logging.getLogger(__name__)
 
 
 def register(ctx) -> None:
-    """Wire the tools and the advisory hook."""
+    """Wire the tools, the ingress intake and the advisory note."""
     try:
-        from . import hooks, tools
+        from . import hooks, intake, tools
 
         ctx.register_tool(
             name=tools.REVIEW_SCHEMA["name"], toolset="rsi",
@@ -31,7 +31,8 @@ def register(ctx) -> None:
             schema=tools.DECIDE_SCHEMA, handler=tools.handle_decide,
             description=tools.DECIDE_SCHEMA["description"],
         )
+        ctx.register_hook("pre_gateway_dispatch", intake.on_pre_gateway_dispatch)
         ctx.register_hook("on_session_start", hooks.on_session_start)
-        logger.info("rsi: registered rsi_review + rsi_decide and the session-start note")
+        logger.info("rsi: registered rsi_review + rsi_decide, A2A intake and the session-start note")
     except Exception as exc:  # a broken plugin must not take the process down
         logger.error("rsi: registration failed: %s", exc)
