@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 
 def register(ctx) -> None:
-    """Wire the tools and every hook the capability needs."""
+    """Wire the tools, every hook, and the desktop plugin's backend routes."""
     try:
         from . import hooks, intake, tools
 
@@ -36,6 +36,20 @@ def register(ctx) -> None:
         ctx.register_hook("on_session_end", hooks.on_session_end)
         ctx.register_hook("pre_gateway_dispatch", intake.on_pre_gateway_dispatch)
         ctx.register_hook("on_session_start", hooks.on_session_start)
-        logger.info("rsi: registered 2 tools and 4 hooks (observe, intake, note)")
     except Exception as exc:  # a broken plugin must not take the process down
         logger.error("rsi: registration failed: %s", exc)
+        return
+
+    # The desktop surface calls this namespace; if the host does not offer one,
+    # the agent-side capability still works.
+    try:
+        from . import plugin_api
+
+        register_api = getattr(ctx, "register_plugin_api", None)
+        if register_api is not None:
+            register_api(plugin_api.register)
+            logger.info("rsi: desktop surface routes registered at /api/plugins/rsi")
+    except Exception as exc:
+        logger.warning("rsi: desktop surface unavailable: %s", exc)
+
+    logger.info("rsi: registered 2 tools and 4 hooks (observe, intake, note)")
