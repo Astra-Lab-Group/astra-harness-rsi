@@ -6,15 +6,25 @@ RSI here is not a separate agent role — it is a capability the harness gives e
 runs it: an orchestrator, an executor, a headless job. Instances observe; the primary decides;
 improvements are made in a development copy and travel to production through git.
 
+## The design it sits on
+
+RSI runs inside the [multi-agent constellation](https://github.com/alrcatraz/astra-agent-constellation):
+**one orchestrator** - the primary, and the only agent the user talks to - plus **executors**
+that do the work on their own machines without ever talking to the user, and a **guardian**
+on a separate physical machine that recovers every other agent. Each running agent is an
+*instance*; RSI is a capability every instance carries, not a role of its own.
+
 ## The shape
 
-```
-观察（生产实例，廉价常开）
-   → 阈值触发（计数 + 同比，冷却期）
-   → A2A rsi-request（协商，不是派活）
-   → 主星决策（可询问用户）
-   → 开发副本改进 + 验证
-   → git → 生产副本
+```mermaid
+flowchart TD
+    A[Production instance<br/>always on, cheap] --> B{Threshold met?<br/>count + rate, cooldown}
+    B -->|not yet| A
+    B -->|yes| C[A2A rsi-request<br/>negotiation, not dispatch]
+    C --> D[The primary decides<br/>may ask the user]
+    D --> E[Improve in the development copy<br/>then verify]
+    E --> F[git]
+    F --> G[Production copy]
 ```
 
 ## The one hard boundary
