@@ -39,7 +39,7 @@ them. Everything else — skills, hooks, presets — is fair game, with rollback
 | Path | Contents |
 |:--|:--|
 | `spec/` | **The contract.** Authoritative. Both implementations must follow it. |
-| `impl-ah/` | TypeScript implementation for Astra Harness. |
+| `impl-dsh/` | TypeScript plugin for DeepSeek Harness (DSH) and Astra Harness. |
 | `impl-hermes/` | Python implementation as a Hermes Agent plugin (the primary bridge). |
 | `docs/` | Design documentation (mkdocs). |
 
@@ -53,5 +53,5 @@ them. Everything else — skills, hooks, presets — is fair game, with rollback
 
 ## Status
 
-Contract drafted; implementations next. See `docs/design/` for the reasoning and the decisions
-that led here.
+The contract and both implementations are in place under `impl-dsh/` and `impl-hermes/`. See
+`docs/design/` for the reasoning and the decisions that led here.

@@ -3,7 +3,7 @@
 Recursive self-improvement, as a capability of the harness rather than a separate agent.
 
 This site holds the reasoning and the decisions; the **contract** lives in `spec/` and the
-implementations in `impl-ah/` (TypeScript) and `impl-hermes/` (Python).
+implementations in `impl-dsh/` (TypeScript) and `impl-hermes/` (Python).
 
 ## Read in this order
 

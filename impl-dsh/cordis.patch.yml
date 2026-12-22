@@ -1,0 +1,10 @@
+# The rsi row: self-improvement for this harness instance.
+#
+# Observation uses the current profile. Improvement requires explicit permission.
+- insert:
+    - id: rsi
+      name: '@astra-lab-group/astra-dsh-rsi/plugin'
+      disabled: false
+      config:
+        canImprove: false
+        writeLedger: false
