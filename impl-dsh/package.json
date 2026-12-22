@@ -1,7 +1,7 @@
 {
   "name": "@astra-lab-group/astra-dsh-rsi",
   "description": "Recursive self-improvement as a harness capability \u2014 observation, policy, ledger, decision, hand-off, and the surface that shows them",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Astra-Lab-Group/astra-harness-rsi.git",
