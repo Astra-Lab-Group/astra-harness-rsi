@@ -1,0 +1,107 @@
+{
+  "name": "@astra-lab-group/astra-dsh-rsi",
+  "description": "Recursive self-improvement as a harness capability \u2014 observation, policy, ledger, decision, hand-off, and the surface that shows them",
+  "version": "0.1.0-alpha.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Astra-Lab-Group/astra-harness-rsi.git",
+    "directory": "impl-dsh"
+  },
+  "publishConfig": { "access": "public", "tag": "next", "registry": "https://registry.npmjs.org/" },
+  "packageManager": "pnpm@11.28.5",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./plugin": {
+      "types": "./lib/types/plugin.d.ts",
+      "default": "./lib/plugin.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./client/typert": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
+    "./boundary": {
+      "types": "./lib/types/boundary.d.ts",
+      "default": "./lib/types/boundary.js"
+    }
+  },
+  "files": [
+    "LICENSE",
+    "cordis.patch.yml",
+    "README.zh.md",
+    "lib/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/**/*.js.map",
+    "src",
+    "lib/typert.host.js",
+    "lib/typert.host.d.ts",
+    "lib/typert.remote-client.js",
+    "lib/typert.remote-client.d.ts",
+    "lib/typert.remote-client.d.ts.map",
+    "lib/types/boundary.d.ts",
+    "lib/types/boundary.js"
+  ],
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@astra-lab-group/astra-dsh-a2a": "0.1.0-alpha.2",
+    "vitest": "4.1.11"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-app-boot": "0.2.2-rc.3",
+    "@astra-lab-group/astra-dsh-util-sexp": "0.1.0-alpha.2",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-client-ui-slots": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-util-crypto": "0.2.2-rc.3",
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@deepseek-ai/dsh-api-gateway": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-client-locale": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-client-ui-sidebar-right": "0.2.2-rc.3",
+    "fast-xml-parser": "^5.11.1",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "listedByDefault": false
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-api-gateway",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ],
+      "platform": "web"
+    }
+  }
+}

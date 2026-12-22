@@ -2,3 +2,8 @@ site/
 .mkdocs_cache/
 *.pyc
 __pycache__/
+.guix/channel/
+node_modules/
+impl-dsh/lib/
+dist/
+*.tsbuildinfo

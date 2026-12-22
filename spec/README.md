@@ -1,6 +1,6 @@
 # RSI 契约总览
 
-> 本目录是**权威契约**。两个实现（`impl-ah/` TypeScript、`impl-hermes/` Python）必须符合它；
+> 本目录是**权威契约**。两个实现（`impl-dsh/` TypeScript、`impl-hermes/` Python）必须符合它；
 > 契约变更先于实现变更。
 
 ## 1. 范围
