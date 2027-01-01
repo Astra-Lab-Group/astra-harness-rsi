@@ -1,7 +1,7 @@
 {
   "name": "@astra-lab-group/astra-dsh-rsi",
   "description": "Recursive self-improvement as a harness capability \u2014 observation, policy, ledger, decision, hand-off, and the surface that shows them",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Astra-Lab-Group/astra-harness-rsi.git",
@@ -70,7 +70,7 @@
   },
   "dependencies": {
     "@deepseek-ai/dsh-app-boot": "0.2.2-rc.3",
-    "@astra-lab-group/astra-dsh-util-sexp": "0.1.0-alpha.2",
+    "@astra-lab-group/astra-dsh-util-sexp": "0.1.0-alpha.3",
     "@deepseek-ai/dsh-client-ui-conversation": "0.2.2-rc.3",
     "@deepseek-ai/dsh-client-ui-renderer": "0.2.2-rc.3",
     "@deepseek-ai/dsh-client-ui-slots": "0.2.2-rc.3",
