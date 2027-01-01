@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@astra-lab-group/astra-dsh-util-sexp@0.1.0-alpha.3'
