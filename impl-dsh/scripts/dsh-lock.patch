@@ -16,8 +16,8 @@
 +  packages/astra/rsi:
 +    dependencies:
 +      '@astra-lab-group/astra-dsh-util-sexp':
-+        specifier: 0.1.0-alpha.2
-+        version: 0.1.0-alpha.2
++        specifier: 0.1.0-alpha.3
++        version: 0.1.0-alpha.3
 +      '@deepseek-ai/cordis':
 +        specifier: workspace:*
 +        version: link:../../../vendor/cordis
@@ -98,8 +98,8 @@
 +    peerDependencies:
 +      '@deepseek-ai/cordis': ^4.1.0
 +
-+  '@astra-lab-group/astra-dsh-util-sexp@0.1.0-alpha.2':
-+    resolution: {integrity: sha512-zcdMP2LJoiUepzb/YSYc871wCENscdXUo9GNs7amGhu0FBmtzezzc2kl+BI5j3zWMjTzoJzQvYU9/wm3IGqFmg==}
++  '@astra-lab-group/astra-dsh-util-sexp@0.1.0-alpha.3':
++    resolution: {integrity: sha512-QbL7njKVfuXBxY5l6jRv4B1aX6FIxCCo0ljYzRZXhGIP4Yg/cDL11ASMkvtlovE6uR+5l/VmU263XeT631urrg==}
 +    engines: {node: '>=22'}
 +
    '@aws-sdk/client-bedrock-runtime@3.1127.0':
@@ -123,7 +123,7 @@
 +  '@astra-lab-group/astra-dsh-a2a@0.1.0-alpha.2(@deepseek-ai/cordis@vendor+cordis)':
 +    dependencies:
 +      '@astra-lab-group/astra-dsh-protocol-host': 0.1.0-alpha.2(@deepseek-ai/cordis@vendor+cordis)
-+      '@astra-lab-group/astra-dsh-util-sexp': 0.1.0-alpha.2
++      '@astra-lab-group/astra-dsh-util-sexp': 0.1.0-alpha.3
 +    transitivePeerDependencies:
 +      - '@deepseek-ai/cordis'
 +
@@ -131,7 +131,7 @@
 +    dependencies:
 +      '@deepseek-ai/cordis': link:vendor/cordis
 +
-+  '@astra-lab-group/astra-dsh-util-sexp@0.1.0-alpha.2': {}
++  '@astra-lab-group/astra-dsh-util-sexp@0.1.0-alpha.3': {}
 +
    '@aws-sdk/client-bedrock-runtime@3.1127.0':
      dependencies:
@@ -227,3 +227,14 @@
        '@iconify-json/simple-icons': 1.2.90
        '@shikijs/core': 2.5.0
        '@shikijs/transformers': 2.5.0
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -55,6 +55,8 @@
+   msgpackr-extract: false
+ 
+ minimumReleaseAgeExclude:
++  # Our own alpha, published minutes ago: the release-age policy guards third-party supply chain, not this family.
++  - '@astra-lab-group/astra-dsh-util-sexp@0.1.0-alpha.3'
+   # Native Codex and Claude tests qualify this exact release with its local patches.
+   - '@botiverse/oar@0.67.0'
+   # Office engines and their API are qualified and released together by the kit repository.
